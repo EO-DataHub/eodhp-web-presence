@@ -38,10 +38,39 @@ $(document).ready(() => {
     });
   }
 
-  // Mobile hamburger toggle
-  $('#menuToggle').on('click', () => {
-    $('#mainMenu').toggleClass('open');
-  });
+  const $mainMenu = $('#mainMenu');
+  const $menuToggle = $('#menuToggle');
+
+  // The hamburger only shows in the phone layout.
+  const isPhoneLayout = () => $menuToggle.is(':visible');
+
+  // On phones the nav and the account menu open as panels under the header
+  // bar, which sits lower than the viewport top while the banner is visible.
+  const syncPanels = () => {
+    if (!$mainMenu.length) {
+      return;
+    }
+
+    const navOpen = $mainMenu.hasClass('open');
+    const accountOpen = $mainMenu.find('.menu__right .dropdown.open').length > 0;
+    const panelOpen = isPhoneLayout() && (navOpen || accountOpen);
+
+    $menuToggle.attr('aria-expanded', String(navOpen));
+    $mainMenu.toggleClass('panel-open', panelOpen);
+    // Keep keyboard focus out of the page behind an open panel.
+    $mainMenu.siblings().prop('inert', panelOpen);
+    if (panelOpen) {
+      $mainMenu[0].style.setProperty(
+        '--menu-panel-top',
+        `${$mainMenu[0].getBoundingClientRect().bottom}px`,
+      );
+    }
+  };
+
+  const closeNav = () => {
+    $mainMenu.removeClass('open');
+    syncPanels();
+  };
 
   const closeSubMenus = ($subs) => {
     $subs.removeClass('open').find('> .dropdown__sub-toggle').attr('aria-expanded', 'false');
@@ -50,11 +79,57 @@ $(document).ready(() => {
   const closeDropdowns = ($dropdowns) => {
     $dropdowns.removeClass('open').find('> .dropdown__toggle').attr('aria-expanded', 'false');
     closeSubMenus($dropdowns.find('.dropdown__sub'));
+    syncPanels();
   };
 
   const openDropdown = ($dropdown) => {
     $dropdown.addClass('open').find('> .dropdown__toggle').attr('aria-expanded', 'true');
+    syncPanels();
   };
+
+  $menuToggle.on('click', (e) => {
+    $mainMenu.toggleClass('open');
+    syncPanels();
+
+    // The toggle comes after the nav in the DOM, so keyboard users are moved into it.
+    if (e.detail === 0 && $mainMenu.hasClass('open')) {
+      $('#menuNav').find('a, button').first().trigger('focus');
+    }
+  });
+
+  // A click on the bar or the backdrop around an open panel closes it.
+  $mainMenu.on('click', (e) => {
+    if (e.target === e.currentTarget) {
+      closeNav();
+    }
+  });
+
+  $(document).on('keydown', (e) => {
+    if (e.key === 'Escape' && $mainMenu.hasClass('panel-open')) {
+      const navWasOpen = $mainMenu.hasClass('open');
+      $mainMenu.removeClass('open');
+      closeDropdowns($('.dropdown'));
+      if (navWasOpen) {
+        $menuToggle.trigger('focus');
+      }
+    }
+  });
+
+  $(window).on('resize', () => {
+    // Do not carry an open phone nav into the desktop layout and back.
+    if (!isPhoneLayout()) {
+      $mainMenu.removeClass('open');
+    }
+    syncPanels();
+  });
+
+  // Coming back through the history cache should not show a phone panel left open.
+  $(window).on('pageshow', (e) => {
+    if (e.originalEvent.persisted && isPhoneLayout()) {
+      $mainMenu.removeClass('open');
+      closeDropdowns($('.dropdown'));
+    }
+  });
 
   // Dropdown toggles — the whole parent control opens/closes the child menu.
   $('.dropdown__toggle').on('click', function (e) {
@@ -69,6 +144,10 @@ $(document).ready(() => {
     if (isOpen) {
       closeDropdowns($parent);
     } else {
+      // Only one phone panel at a time: opening the account menu closes the nav.
+      if (!$parent.closest('#menuNav').length) {
+        $mainMenu.removeClass('open');
+      }
       openDropdown($parent);
     }
   });
@@ -94,7 +173,9 @@ $(document).ready(() => {
   });
 
   $('.dropdown').on('keydown', function (e) {
-    if (e.key === 'Escape') {
+    if (e.key === 'Escape' && $(this).hasClass('open')) {
+      // Close just this dropdown; a second Escape closes the phone nav.
+      e.stopPropagation();
       closeDropdowns($(this));
       $(this).find('> .dropdown__toggle').trigger('focus');
     }

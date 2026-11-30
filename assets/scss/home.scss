@@ -15,7 +15,7 @@
     color: #fff;
 
     @media (max-width: $menu-breakpoint) {
-      margin-top: -45px;
+      margin-top: -$menu-height-mobile;
     }
 
     @media (width <= 700px) {
@@ -98,7 +98,7 @@
       padding: 74px clamp(1.5rem, 6vw, 5rem) 0;
 
       @media (max-width: $menu-breakpoint) {
-        padding-top: 45px;
+        padding-top: $menu-height-mobile;
       }
 
       @media (width <= 700px) {
@@ -263,7 +263,7 @@
     overflow: hidden;
 
     @media (max-width: $menu-breakpoint) {
-      margin-top: -45px;
+      margin-top: -$menu-height-mobile;
     }
 
     min-height: 500px;
@@ -297,7 +297,7 @@
       padding-top: 74px;
 
       @media (max-width: $menu-breakpoint) {
-        padding-top: 45px;
+        padding-top: $menu-height-mobile;
       }
     }
 
