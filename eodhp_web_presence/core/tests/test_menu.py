@@ -70,17 +70,24 @@ class TestMenuTemplate(SimpleTestCase):
     def test_authenticated_account_menus_are_accessible_buttons(self):
         html = self.render_menu(User(username="test-user"))
 
-        assert (
-            '<button type="button" class="dropdown__toggle" aria-expanded="false" aria-controls="account-menu-mobile">'
-        ) in html
+        # One account menu serves both layouts so it stays in the header bar on phones.
+        assert html.count('aria-controls="account-menu"') == 1
         assert (
             '<button type="button" class="dropdown__toggle" aria-expanded="false" '
-            'aria-controls="account-menu-desktop" aria-label="Account menu">'
+            'aria-controls="account-menu" aria-label="Account menu">'
         ) in html
         assert (
             '<button type="button" class="dropdown__sub-toggle" aria-expanded="false" aria-haspopup="true">'
         ) in html
         assert "<strong>test-user</strong>" in html
+
+    def test_sign_in_renders_once_outside_the_collapsible_nav(self):
+        html = self.render_menu()
+
+        assert html.count(">Sign in</a>") == 1
+        nav = html[html.index('<nav class="menu__nav"') : html.index("</nav>")]
+        assert "Sign in" not in nav
+        assert 'aria-controls="menuNav"' in html
 
     def test_account_menu_links_accounting_pages_in_rc_ui(self):
         html = self.render_menu(User(username="test-user"))
@@ -93,7 +100,7 @@ class TestMenuTemplate(SimpleTestCase):
         hub_link = '<a href="/static-apps/sg-rc-ui/prod/index.html#/accounting/hub">All workspaces</a>'
 
         assert hub_link not in self.render_menu(User(username="test-user"))
-        assert self.render_menu(User(username="test-user"), is_hub_admin=True).count(hub_link) == 2
+        assert self.render_menu(User(username="test-user"), is_hub_admin=True).count(hub_link) == 1
 
     def test_account_menu_links_saved_sets(self):
         html = self.render_menu(User(username="test-user"))
