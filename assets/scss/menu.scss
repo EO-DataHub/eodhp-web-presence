@@ -24,10 +24,12 @@
     background: none;
     box-shadow: none;
     border-bottom: none;
+  }
 
-
-    .dropdown__menu,
-    .dropdown__menu_r {
+  // Desktop dropdowns stay white over the home page hero; phone panels follow the menu theme.
+  @media (width > $menu-breakpoint) {
+    &.transparent .dropdown__menu,
+    &.transparent .dropdown__menu_r {
       background-color: #fff;
       border-color: #000;
       box-shadow: 0 8px 16px rgb(0 0 0 / 15%);
@@ -50,7 +52,7 @@
       }
     }
 
-    .dropdown__sub-menu {
+    &.transparent .dropdown__sub-menu {
       background-color: #fff;
       border-color: #000;
 
@@ -71,20 +73,34 @@
 
   &__toggle {
     display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 0.75rem;
+    border: 0;
+    background: none;
+    color: var(--text-primary);
     cursor: pointer;
 
-    .light-theme & {
-      filter: invert(1);
+    &:focus-visible {
+      outline: 2px solid currentcolor;
+      outline-offset: -2px;
     }
 
-    .transparent & {
-      filter: invert(0);
+    &-close {
+      display: none;
     }
+  }
 
-    img {
-      width: 24px;
-      height: 24px;
-    }
+  &.open &__toggle-open {
+    display: none;
+  }
+
+  &.open &__toggle-close {
+    display: block;
+  }
+
+  .mobile-only {
+    display: none;
   }
 
   &__left {
@@ -94,10 +110,12 @@
     flex: 1;
     width: 50%;
     min-width: 550px;
+  }
 
-    .mobile-only {
-      display: none;
-    }
+  &__nav {
+    display: flex;
+    align-items: center;
+    gap: 2.5rem;
   }
 
   &__right {
@@ -128,15 +146,6 @@
       .transparent & {
         filter: invert(0);
       }
-    }
-
-    .dropdown__menu {
-      left: 0 !important;
-    }
-
-    .dropdown__menu_r {
-      left: auto !important;
-      right: 0;
     }
   }
 
@@ -223,6 +232,11 @@
           line-height: 1;
         }
       }
+    }
+
+    &__menu_r {
+      left: auto;
+      right: 0;
     }
 
     &.open {
@@ -383,144 +397,191 @@
   }
 }
 
+// The main nav and the account menu open as panels under the header bar.
+@mixin mobile-menu-panel {
+  position: fixed;
+  z-index: 1;
+  inset: var(--menu-panel-top, #{$menu-height-mobile}) 0 0;
+  min-width: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding-bottom: env(safe-area-inset-bottom);
+  border: 0;
+  border-top: var(--content-border);
+  background-color: var(--background);
+  box-shadow: none;
+
+  @media (width >= 600px) {
+    left: auto;
+    width: 24rem;
+    border-left: var(--content-border);
+  }
+}
+
 @media (max-width: $menu-breakpoint) {
+  // Keep the page still behind an open panel so the panel is the only thing that scrolls.
+  html:has(.menu.panel-open) {
+    overflow: hidden;
+  }
+
   .menu {
-    height: auto;
+    height: $menu-height-mobile;
+    padding: 0 0.25rem 0 1rem;
+    gap: 0.5rem;
+
+    &.transparent.panel-open {
+      background: $navy;
+    }
+
+    &.panel-open::after {
+      content: '';
+      position: fixed;
+      inset: var(--menu-panel-top, #{$menu-height-mobile}) 0 0;
+      background: rgb(0 0 0 / 40%);
+    }
 
     .logo {
-      width: 100%;
-      display: flex;
-      justify-content: center;
-      max-width: none;
-      margin-bottom: 1rem;
-      padding: 0.5rem 0;
-      padding-top: 3rem;
-
-      .logo-white,
-      .logo-colour {
-        max-width: 160px !important;
-      }
-    }
-
-    .single-link {
-      padding: 1rem 0;
-    }
-
-    &__toggle {
-      display: block;
-      z-index: 9999;
-    }
-
-    &__right {
-      display: none;
+      width: 140px;
+      min-width: 0;
+      padding: 0;
     }
 
     &__left {
-      display: none;
-      position: absolute;
-      top: 0;
-      left: 0;
-      width: 100%;
+      flex: 1;
+      width: auto;
       min-width: 0;
+      gap: 0;
+    }
+
+    & &__right {
+      width: auto;
+      min-width: 0;
+      gap: 0;
+
+      > .menu__item > a,
+      .dropdown__toggle {
+        padding: 0.75rem;
+      }
+    }
+
+    .desktop-only {
+      display: none;
+    }
+
+    &__toggle {
+      display: inline-flex;
+    }
+
+    &__item {
+      min-width: 0;
+    }
+
+    & &__nav {
+      @include mobile-menu-panel;
+
+      display: none;
       flex-direction: column;
-      background-color: var(--background);
-      box-shadow: 0 2px 4px rgb(0 0 0 / 10%);
+      align-items: stretch;
+      gap: 0;
 
       .mobile-only {
         display: flex;
       }
 
-      .dropdown {
-        width: 100%;
-        padding: 1rem 0;
-        display: flex;
+      .menu__item {
         flex-direction: column;
-
-        &__toggle {
-          justify-content: center;
-        }
-
-        &__menu,
-        &__menu_r {
-          position: static;
-          box-shadow: none;
-          border: #d3d3d32b;
-          text-align: center;
-          width: 100%;
-          background-color: lightgray;
-          margin-top: 1.5rem;
-          transition: all 0.5s ease;
-
-          a {
-            color: black;
-
-            &:hover {
-              background-color: #d3d3d32b;
-            }
-          }
-
-          .dropdown__parent-link {
-            justify-content: center;
-            gap: 0.5rem;
-            padding: 1rem;
-            white-space: normal;
-          }
-        }
-
-        &__sub-menu {
-          position: static;
-          border: 0;
-          background-color: transparent;
-        }
-
-        &__sub-toggle,
-        &__static-item,
-        &__logout {
-          justify-content: center;
-        }
-      }
-    }
-
-    &.transparent .menu__left {
-      background-color: $navy;
-      color: #fff;
-
-      .menu__item,
-      .menu__item a,
-      .dropdown__toggle,
-      .dropdown__sub-toggle,
-      .dropdown__static-item {
-        color: #fff;
+        align-items: stretch;
+        border-bottom: var(--content-border);
       }
 
-      .dropdown__menu,
-      .dropdown__menu_r {
-        background-color: #253a61;
-        border: 1px solid rgb(255 255 255 / 10%);
+      .menu__item > a,
+      .dropdown__toggle {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        width: 100%;
+        min-height: 3.25rem;
+        padding: 0 1.25rem;
+      }
+
+      .dropdown__menu {
+        position: static;
+        min-width: 0;
+        padding-bottom: 0.5rem;
+        border: 0;
+        background: none;
 
         a {
-          color: #fff;
-
-          &:hover {
-            background-color: rgb(255 255 255 / 10%);
-          }
+          padding: 0.75rem 1.25rem 0.75rem 2rem;
         }
 
         .dropdown__parent-link {
-          border-bottom-color: rgb(255 255 255 / 20%);
+          justify-content: flex-start;
+          gap: 0.5rem;
+          margin-bottom: 0;
+          border-bottom: 0;
         }
       }
     }
 
-    &.open > &__left {
+    &.open &__nav {
       display: flex;
     }
 
-    &__item {
-      svg {
-        width: 15px;
-        height: 15px;
-        margin-right: 0.5rem;
+    &.transparent &__nav,
+    &.transparent .dropdown .dropdown__menu_r {
+      background-color: $navy;
+    }
+
+    .dropdown {
+      &__menu,
+      &__menu_r,
+      &__sub-menu {
+        a:hover {
+          background-color: rgb(128 128 128 / 15%);
+          color: inherit;
+        }
+      }
+
+      &__sub-toggle:hover {
+        background-color: rgb(128 128 128 / 15%);
+        color: var(--text-primary);
+      }
+
+      &__menu_r {
+        @include mobile-menu-panel;
+
+        .dropdown__sub-toggle,
+        .dropdown__static-item,
+        .dropdown__logout {
+          min-height: 3.25rem;
+          padding: 0 1.25rem;
+        }
+
+        .dropdown__sub-toggle .chevron {
+          transform: none;
+        }
+
+        .dropdown__sub.open > .dropdown__sub-toggle .chevron {
+          transform: rotate(180deg);
+        }
+
+        // Rows open on tap only; hover would expand whichever row the pointer crosses.
+        .dropdown__sub:hover:not(.open) > .dropdown__sub-menu {
+          display: none;
+        }
+
+        .dropdown__sub-menu {
+          position: static;
+          min-width: 0;
+          padding-bottom: 0.5rem;
+          border: 0;
+          background: none;
+
+          a {
+            padding: 0.75rem 1.25rem 0.75rem 2rem;
+          }
+        }
       }
     }
   }
